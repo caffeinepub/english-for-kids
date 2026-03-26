@@ -10,7 +10,64 @@ import type { ActorMethod } from '@icp-sdk/core/agent';
 import type { IDL } from '@icp-sdk/core/candid';
 import type { Principal } from '@icp-sdk/core/principal';
 
-export interface _SERVICE {}
+export interface Currency {
+  'rubies' : bigint,
+  'diamonds' : bigint,
+  'gold' : bigint,
+  'stars' : bigint,
+  'silver' : bigint,
+}
+export interface EquippedItems {
+  'hat' : [] | [bigint],
+  'pet' : [] | [bigint],
+  'accessory' : [] | [bigint],
+  'outfit' : [] | [bigint],
+  'background' : [] | [bigint],
+}
+export interface Profile {
+  'xp' : bigint,
+  'streak' : bigint,
+  'username' : string,
+  'inventory' : Array<bigint>,
+  'name' : string,
+  'equippedItems' : EquippedItems,
+  'level' : bigint,
+  'avatarId' : bigint,
+  'currencies' : Currency,
+  'friends' : Array<Principal>,
+}
+export interface ProgressUpdate {
+  'xp' : bigint,
+  'rubies' : bigint,
+  'diamonds' : bigint,
+  'gold' : bigint,
+  'stars' : bigint,
+  'silver' : bigint,
+}
+export interface PublicProfile {
+  'streak' : bigint,
+  'username' : string,
+  'level' : bigint,
+  'avatarId' : bigint,
+  'currencies' : Currency,
+}
+export interface PurchaseResult {
+  'newBalance' : [] | [Currency],
+  'message' : string,
+  'success' : boolean,
+}
+export interface _SERVICE {
+  'addFriend' : ActorMethod<[string], undefined>,
+  'createProfile' : ActorMethod<[string, string, bigint], undefined>,
+  'equipItem' : ActorMethod<[string, bigint], undefined>,
+  'getFriends' : ActorMethod<[], Array<PublicProfile>>,
+  'getLeaderboard' : ActorMethod<[], Array<PublicProfile>>,
+  'getMyProfile' : ActorMethod<[], [] | [Profile]>,
+  'getProfileByUsername' : ActorMethod<[string], [] | [PublicProfile]>,
+  'purchaseItem' : ActorMethod<[bigint, Currency], PurchaseResult>,
+  'updateProgress' : ActorMethod<[ProgressUpdate], undefined>,
+  'updateStreak' : ActorMethod<[boolean], undefined>,
+}
 export declare const idlService: IDL.ServiceClass;
 export declare const idlInitArgs: IDL.Type[];
 export declare const idlFactory: IDL.InterfaceFactory;

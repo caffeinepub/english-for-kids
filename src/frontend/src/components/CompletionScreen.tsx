@@ -1,10 +1,12 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { Category } from "../App";
+import { BADGES } from "../utils/badges";
 
 interface Props {
   category: Category;
   starsEarned: number;
+  newBadge?: { emoji: string; name: string } | null;
   onHome: () => void;
   onReplay: () => void;
 }
@@ -41,6 +43,7 @@ const STAR_SLOTS = ["star-1", "star-2", "star-3"];
 export default function CompletionScreen({
   category,
   starsEarned,
+  newBadge,
   onHome,
   onReplay,
 }: Props) {
@@ -87,7 +90,6 @@ export default function CompletionScreen({
           }}
         />
       ))}
-
       <motion.div
         initial={{ scale: 0.5, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -102,14 +104,12 @@ export default function CompletionScreen({
         >
           {starsEarned === 3 ? "🏆" : starsEarned >= 2 ? "🎉" : "💪"}
         </motion.div>
-
         <div>
-          <h2 className="text-3xl font-black text-slate-800">Lesson Done!</h2>
-          <p className="text-slate-500 font-bold mt-1">
+          <h2 className="text-3xl font-black text-foreground">Lesson Done!</h2>
+          <p className="text-muted-foreground font-bold mt-1">
             {CATEGORY_LABELS[category]}
           </p>
         </div>
-
         <div className="flex gap-2">
           {STAR_SLOTS.map((slot, i) => (
             <motion.span
@@ -127,11 +127,35 @@ export default function CompletionScreen({
             </motion.span>
           ))}
         </div>
-
-        <p className="text-lg font-black text-slate-700">
+        <p className="text-lg font-black text-foreground">
           {messages[starsEarned]}
         </p>
-
+        {newBadge && (
+          <motion.div
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{
+              type: "spring",
+              stiffness: 260,
+              damping: 14,
+              delay: 0.7,
+            }}
+            className="flex flex-col items-center gap-2"
+            data-ocid="completion.badge_unlock"
+          >
+            <div className="w-20 h-20 rounded-full bg-gradient-to-br from-yellow-300 to-amber-500 flex items-center justify-center text-5xl shadow-xl border-4 border-yellow-400">
+              {newBadge.emoji}
+            </div>
+            <div className="bg-gradient-to-r from-yellow-100 to-amber-100 rounded-2xl px-4 py-2 border-2 border-yellow-300">
+              <p className="text-amber-700 font-black text-sm">
+                New Badge Unlocked! 🎉
+              </p>
+              <p className="text-amber-900 font-black text-base">
+                {newBadge.name}
+              </p>
+            </div>
+          </motion.div>
+        )}
         <div className="flex flex-col gap-3 w-full">
           <button
             type="button"
@@ -154,3 +178,8 @@ export default function CompletionScreen({
     </div>
   );
 }
+
+// Unused export to satisfy imports from old code
+export type { Category };
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const _badges = BADGES;

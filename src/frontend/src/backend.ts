@@ -89,10 +89,300 @@ export class ExternalBlob {
         return this;
     }
 }
-export interface backendInterface {
+export interface Currency {
+    rubies: bigint;
+    diamonds: bigint;
+    gold: bigint;
+    stars: bigint;
+    silver: bigint;
 }
+export interface PublicProfile {
+    streak: bigint;
+    username: string;
+    level: bigint;
+    avatarId: bigint;
+    currencies: Currency;
+}
+export interface PurchaseResult {
+    newBalance?: Currency;
+    message: string;
+    success: boolean;
+}
+export interface Profile {
+    xp: bigint;
+    streak: bigint;
+    username: string;
+    inventory: Array<bigint>;
+    name: string;
+    equippedItems: EquippedItems;
+    level: bigint;
+    avatarId: bigint;
+    currencies: Currency;
+    friends: Array<Principal>;
+}
+export interface ProgressUpdate {
+    xp: bigint;
+    rubies: bigint;
+    diamonds: bigint;
+    gold: bigint;
+    stars: bigint;
+    silver: bigint;
+}
+export interface EquippedItems {
+    hat?: bigint;
+    pet?: bigint;
+    accessory?: bigint;
+    outfit?: bigint;
+    background?: bigint;
+}
+export interface backendInterface {
+    addFriend(friendUsername: string): Promise<void>;
+    createProfile(name: string, username: string, avatarId: bigint): Promise<void>;
+    equipItem(slot: string, itemId: bigint): Promise<void>;
+    getFriends(): Promise<Array<PublicProfile>>;
+    getLeaderboard(): Promise<Array<PublicProfile>>;
+    getMyProfile(): Promise<Profile | null>;
+    getProfileByUsername(username: string): Promise<PublicProfile | null>;
+    purchaseItem(itemId: bigint, price: Currency): Promise<PurchaseResult>;
+    updateProgress(progress: ProgressUpdate): Promise<void>;
+    updateStreak(increment: boolean): Promise<void>;
+}
+import type { Currency as _Currency, EquippedItems as _EquippedItems, Profile as _Profile, PublicProfile as _PublicProfile, PurchaseResult as _PurchaseResult } from "./declarations/backend.did.d.ts";
 export class Backend implements backendInterface {
     constructor(private actor: ActorSubclass<_SERVICE>, private _uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, private _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, private processError?: (error: unknown) => never){}
+    async addFriend(arg0: string): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.addFriend(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.addFriend(arg0);
+            return result;
+        }
+    }
+    async createProfile(arg0: string, arg1: string, arg2: bigint): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.createProfile(arg0, arg1, arg2);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.createProfile(arg0, arg1, arg2);
+            return result;
+        }
+    }
+    async equipItem(arg0: string, arg1: bigint): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.equipItem(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.equipItem(arg0, arg1);
+            return result;
+        }
+    }
+    async getFriends(): Promise<Array<PublicProfile>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getFriends();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getFriends();
+            return result;
+        }
+    }
+    async getLeaderboard(): Promise<Array<PublicProfile>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getLeaderboard();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getLeaderboard();
+            return result;
+        }
+    }
+    async getMyProfile(): Promise<Profile | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getMyProfile();
+                return from_candid_opt_n1(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getMyProfile();
+            return from_candid_opt_n1(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getProfileByUsername(arg0: string): Promise<PublicProfile | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getProfileByUsername(arg0);
+                return from_candid_opt_n7(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getProfileByUsername(arg0);
+            return from_candid_opt_n7(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async purchaseItem(arg0: bigint, arg1: Currency): Promise<PurchaseResult> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.purchaseItem(arg0, arg1);
+                return from_candid_PurchaseResult_n8(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.purchaseItem(arg0, arg1);
+            return from_candid_PurchaseResult_n8(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async updateProgress(arg0: ProgressUpdate): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.updateProgress(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.updateProgress(arg0);
+            return result;
+        }
+    }
+    async updateStreak(arg0: boolean): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.updateStreak(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.updateStreak(arg0);
+            return result;
+        }
+    }
+}
+function from_candid_EquippedItems_n4(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _EquippedItems): EquippedItems {
+    return from_candid_record_n5(_uploadFile, _downloadFile, value);
+}
+function from_candid_Profile_n2(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Profile): Profile {
+    return from_candid_record_n3(_uploadFile, _downloadFile, value);
+}
+function from_candid_PurchaseResult_n8(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _PurchaseResult): PurchaseResult {
+    return from_candid_record_n9(_uploadFile, _downloadFile, value);
+}
+function from_candid_opt_n1(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Profile]): Profile | null {
+    return value.length === 0 ? null : from_candid_Profile_n2(_uploadFile, _downloadFile, value[0]);
+}
+function from_candid_opt_n10(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Currency]): Currency | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_opt_n6(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [bigint]): bigint | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_opt_n7(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_PublicProfile]): PublicProfile | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_record_n3(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    xp: bigint;
+    streak: bigint;
+    username: string;
+    inventory: Array<bigint>;
+    name: string;
+    equippedItems: _EquippedItems;
+    level: bigint;
+    avatarId: bigint;
+    currencies: _Currency;
+    friends: Array<Principal>;
+}): {
+    xp: bigint;
+    streak: bigint;
+    username: string;
+    inventory: Array<bigint>;
+    name: string;
+    equippedItems: EquippedItems;
+    level: bigint;
+    avatarId: bigint;
+    currencies: Currency;
+    friends: Array<Principal>;
+} {
+    return {
+        xp: value.xp,
+        streak: value.streak,
+        username: value.username,
+        inventory: value.inventory,
+        name: value.name,
+        equippedItems: from_candid_EquippedItems_n4(_uploadFile, _downloadFile, value.equippedItems),
+        level: value.level,
+        avatarId: value.avatarId,
+        currencies: value.currencies,
+        friends: value.friends
+    };
+}
+function from_candid_record_n5(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    hat: [] | [bigint];
+    pet: [] | [bigint];
+    accessory: [] | [bigint];
+    outfit: [] | [bigint];
+    background: [] | [bigint];
+}): {
+    hat?: bigint;
+    pet?: bigint;
+    accessory?: bigint;
+    outfit?: bigint;
+    background?: bigint;
+} {
+    return {
+        hat: record_opt_to_undefined(from_candid_opt_n6(_uploadFile, _downloadFile, value.hat)),
+        pet: record_opt_to_undefined(from_candid_opt_n6(_uploadFile, _downloadFile, value.pet)),
+        accessory: record_opt_to_undefined(from_candid_opt_n6(_uploadFile, _downloadFile, value.accessory)),
+        outfit: record_opt_to_undefined(from_candid_opt_n6(_uploadFile, _downloadFile, value.outfit)),
+        background: record_opt_to_undefined(from_candid_opt_n6(_uploadFile, _downloadFile, value.background))
+    };
+}
+function from_candid_record_n9(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    newBalance: [] | [_Currency];
+    message: string;
+    success: boolean;
+}): {
+    newBalance?: Currency;
+    message: string;
+    success: boolean;
+} {
+    return {
+        newBalance: record_opt_to_undefined(from_candid_opt_n10(_uploadFile, _downloadFile, value.newBalance)),
+        message: value.message,
+        success: value.success
+    };
 }
 export interface CreateActorOptions {
     agent?: Agent;

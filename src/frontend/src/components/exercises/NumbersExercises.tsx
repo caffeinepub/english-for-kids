@@ -7,6 +7,10 @@ const NUMBER_DATA = [
   { count: 4, emoji: "🌸" },
   { count: 5, emoji: "⭐" },
   { count: 6, emoji: "🍭" },
+  { count: 7, emoji: "🦋" },
+  { count: 8, emoji: "🎈" },
+  { count: 9, emoji: "🐠" },
+  { count: 10, emoji: "🌈" },
 ];
 
 function shuffle<T>(arr: T[]): T[] {

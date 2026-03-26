@@ -1,197 +1,221 @@
+import { Progress } from "@/components/ui/progress";
 import { motion } from "motion/react";
-import type { Category, Progress } from "../App";
+import { BUDDY_EMOJIS, useProfile } from "../App";
 
 interface Props {
-  progress: Progress;
-  totalStars: number;
-  onStart: (category: Category) => void;
+  onStartLevel: (level: number) => void;
 }
 
-const CATEGORIES: {
-  id: Category;
-  label: string;
-  emoji: string;
-  subtitle: string;
-  gradient: string;
-  shadow: string;
-}[] = [
-  {
-    id: "abc",
-    label: "ABC Letters",
-    emoji: "🔤",
-    subtitle: "Learn A, B, C!",
-    gradient: "from-kid-blue to-blue-400",
-    shadow: "shadow-blue-300/60",
-  },
-  {
-    id: "words",
-    label: "Words & Pictures",
-    emoji: "🖼️",
-    subtitle: "Match words!",
-    gradient: "from-kid-green to-green-400",
-    shadow: "shadow-green-300/60",
-  },
-  {
-    id: "reading",
-    label: "Reading",
-    emoji: "📖",
-    subtitle: "Read words!",
-    gradient: "from-kid-purple to-purple-400",
-    shadow: "shadow-purple-300/60",
-  },
-  {
-    id: "numbers",
-    label: "Numbers",
-    emoji: "🔢",
-    subtitle: "Count & learn!",
-    gradient: "from-kid-orange to-orange-400",
-    shadow: "shadow-orange-300/60",
-  },
-];
+const DAILY_GOAL = 3;
 
-const STAR_SLOTS = ["star-a", "star-b", "star-c"];
-
-function StarDisplay({ count }: { count: number }) {
-  return (
-    <div className="flex gap-0.5 justify-center mt-2">
-      {STAR_SLOTS.map((slot, i) => (
-        <span
-          key={slot}
-          className={`text-xl ${i < count ? "opacity-100" : "opacity-25"}`}
-        >
-          ⭐
-        </span>
-      ))}
-    </div>
+export default function HomeScreen({ onStartLevel }: Props) {
+  const { profile } = useProfile();
+  const buddy = BUDDY_EMOJIS[profile.avatarBuddy];
+  const xpPct = Math.min(
+    100,
+    Math.round((profile.xp / profile.xpToNextLevel) * 100),
   );
-}
+  const dailyPct = Math.min(
+    100,
+    Math.round((profile.dailyLevelsCompleted / DAILY_GOAL) * 100),
+  );
 
-export default function HomeScreen({ progress, totalStars, onStart }: Props) {
+  const recentLevels = Object.entries(profile.levelHistory)
+    .map(([lvl, data]) => ({ level: Number.parseInt(lvl), stars: data.stars }))
+    .sort((a, b) => b.level - a.level)
+    .slice(0, 6);
+
+  const nextLevel = profile.level;
+
   return (
-    <div className="min-h-screen bg-gradient-to-b from-sky-300 via-sky-200 to-green-200 flex flex-col">
-      <header className="sticky top-0 z-10 bg-gradient-to-r from-kid-blue to-blue-400 shadow-lg px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <img
-            src="/assets/generated/owl-mascot-transparent.dim_400x400.png"
-            alt="Owl mascot"
-            className="w-10 h-10 object-contain"
-          />
-          <span className="text-white font-black text-lg tracking-tight">
-            KidEnglish
+    <div className="flex flex-col px-4 py-4 gap-4 max-w-lg mx-auto">
+      {/* Welcome banner */}
+      <motion.div
+        initial={{ opacity: 0, y: -16 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="rounded-3xl bg-gradient-to-br from-[oklch(0.72_0.12_198)] to-[oklch(0.60_0.18_240)] p-5 text-white shadow-kid"
+        data-ocid="home.welcome_panel"
+      >
+        <div className="flex items-center gap-3">
+          <motion.span
+            animate={{ y: [0, -5, 0] }}
+            transition={{ repeat: Number.POSITIVE_INFINITY, duration: 2 }}
+            className="text-5xl"
+          >
+            {buddy}
+          </motion.span>
+          <div className="flex-1 min-w-0">
+            <p className="font-black text-white/80 text-sm">Welcome back,</p>
+            <h2 className="font-black text-2xl truncate">{profile.name}! 🌟</h2>
+            <p className="text-white/80 text-sm font-semibold mt-0.5">
+              Level {profile.level} Explorer
+            </p>
+          </div>
+          <div className="text-right flex-shrink-0">
+            <div className="font-black text-3xl">{profile.streak}</div>
+            <div className="text-white/80 text-xs font-bold">🔥 streak</div>
+          </div>
+        </div>
+        <div className="mt-3">
+          <div className="flex justify-between text-white/80 text-xs font-bold mb-1">
+            <span>XP Progress</span>
+            <span>
+              {profile.xp} / {profile.xpToNextLevel}
+            </span>
+          </div>
+          <div className="w-full bg-white/30 rounded-full h-3 overflow-hidden">
+            <motion.div
+              className="h-full rounded-full bg-[oklch(0.65_0.22_340)]"
+              animate={{ width: `${xpPct}%` }}
+              transition={{ duration: 0.8, ease: "easeOut" }}
+            />
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Continue button */}
+      <motion.button
+        type="button"
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 0.1 }}
+        whileTap={{ scale: 0.97 }}
+        whileHover={{ scale: 1.02 }}
+        onClick={() => onStartLevel(nextLevel)}
+        data-ocid="home.continue_button"
+        className="w-full rounded-3xl bg-gradient-to-r from-[oklch(0.65_0.22_340)] to-[oklch(0.60_0.25_310)] text-white font-black text-2xl py-6 shadow-kid hover:shadow-kid-hover transition-all"
+      >
+        <div className="flex items-center justify-center gap-3">
+          <span className="text-4xl">{buddy}</span>
+          <div>
+            <div>Continue Level {nextLevel}</div>
+            <div className="text-white/80 text-sm font-semibold">
+              20 questions await!
+            </div>
+          </div>
+          <span className="text-2xl">▶️</span>
+        </div>
+      </motion.button>
+
+      {/* Daily Goal */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.15 }}
+        className="bg-white rounded-2xl shadow-xs p-4 border border-border"
+        data-ocid="home.daily_goal_panel"
+      >
+        <div className="flex items-center gap-2 mb-2">
+          <span className="text-xl">🎯</span>
+          <span className="font-black text-foreground">Today&apos;s Goal</span>
+          <span className="ml-auto font-bold text-sm text-muted-foreground">
+            {Math.min(profile.dailyLevelsCompleted, DAILY_GOAL)} / {DAILY_GOAL}{" "}
+            levels
           </span>
         </div>
-        <div
-          className="flex items-center gap-1.5 bg-white/20 rounded-full px-4 py-1.5 backdrop-blur-sm"
-          data-ocid="header.stars_count"
-        >
-          <span className="text-xl">⭐</span>
-          <span className="text-white font-black text-lg">{totalStars}</span>
-          <span className="text-white/80 text-sm font-bold">stars</span>
-        </div>
-      </header>
-
-      <main className="flex-1 flex flex-col items-center px-4 pt-8 pb-6">
-        <motion.div
-          initial={{ scale: 0.7, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: "spring", stiffness: 200, damping: 15 }}
-          className="flex flex-col items-center mb-6"
-        >
-          <div className="relative">
-            <div className="w-36 h-36 rounded-full bg-white/40 backdrop-blur-sm flex items-center justify-center shadow-xl border-4 border-white/60">
-              <img
-                src="/assets/generated/owl-mascot-transparent.dim_400x400.png"
-                alt="Ollie the owl"
-                className="w-28 h-28 object-contain"
-              />
-            </div>
-            <motion.div
-              animate={{ y: [0, -6, 0] }}
-              transition={{
-                repeat: Number.POSITIVE_INFINITY,
-                duration: 2,
-                ease: "easeInOut",
-              }}
-              className="absolute -top-2 -right-2 text-3xl"
-            >
-              🎓
-            </motion.div>
-          </div>
-          <h1 className="mt-4 text-4xl sm:text-5xl font-black text-white drop-shadow-md text-center">
-            English for Kids!
-          </h1>
-          <p className="text-white/90 font-bold text-lg mt-1 text-center">
-            Learn with Ollie the Owl! 🦉
+        <Progress value={dailyPct} className="h-3" />
+        {profile.dailyLevelsCompleted >= DAILY_GOAL && (
+          <p className="text-emerald-600 font-black text-sm mt-1 text-center">
+            🎉 Goal complete! Amazing!
           </p>
-        </motion.div>
+        )}
+      </motion.div>
 
-        <div
-          className="grid grid-cols-2 gap-4 w-full max-w-md"
-          data-ocid="home.list"
-        >
-          {CATEGORIES.map((cat, idx) => {
-            const prog = progress[cat.id];
+      {/* Level chooser */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+        className="bg-white rounded-2xl shadow-xs p-4 border border-border"
+      >
+        <h3 className="font-black text-foreground mb-3 flex items-center gap-2">
+          <span className="text-xl">⚡</span> Quick Play
+        </h3>
+        <div className="grid grid-cols-3 gap-2">
+          {[1, 5, 10, 20, 50, 100].map((lvl) => {
+            const histEntry = profile.levelHistory[String(lvl)];
+            const stars = histEntry?.stars ?? 0;
             return (
               <motion.button
-                key={cat.id}
+                key={lvl}
                 type="button"
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  delay: idx * 0.1,
-                  type: "spring",
-                  stiffness: 180,
-                }}
-                whileHover={{ scale: 1.04, y: -2 }}
-                whileTap={{ scale: 0.97 }}
-                onClick={() => onStart(cat.id)}
-                data-ocid={`home.item.${idx + 1}`}
-                className={`relative flex flex-col items-center justify-center rounded-3xl bg-gradient-to-br ${cat.gradient} p-5 shadow-xl ${cat.shadow} min-h-[140px] text-white font-black border-2 border-white/30 overflow-hidden`}
+                whileTap={{ scale: 0.94 }}
+                onClick={() => onStartLevel(lvl)}
+                data-ocid="home.level_select.button"
+                className="flex flex-col items-center rounded-2xl border-2 border-border bg-muted/40 hover:border-[oklch(0.72_0.12_198)] hover:bg-[oklch(0.95_0.05_200)] py-3 transition-all"
               >
-                {prog.completed && (
-                  <div className="absolute top-2 right-2 bg-white/30 rounded-full px-2 py-0.5 text-xs font-bold">
-                    ✓
-                  </div>
-                )}
-                <span className="text-5xl mb-2">{cat.emoji}</span>
-                <span className="text-base leading-tight text-center">
-                  {cat.label}
+                <span className="font-black text-foreground text-lg">
+                  Lv.{lvl}
                 </span>
-                <span className="text-white/75 font-semibold text-xs mt-0.5">
-                  {cat.subtitle}
-                </span>
-                <StarDisplay count={prog.starsEarned} />
+                <div className="flex gap-0.5 mt-1">
+                  {[1, 2, 3].map((s) => (
+                    <span
+                      key={s}
+                      className={`text-xs ${s <= stars ? "opacity-100" : "opacity-20"}`}
+                    >
+                      ⭐
+                    </span>
+                  ))}
+                </div>
               </motion.button>
             );
           })}
         </div>
+      </motion.div>
 
-        {totalStars > 0 && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="mt-6 bg-white/50 backdrop-blur-sm rounded-2xl px-6 py-3 flex items-center gap-3 shadow-md"
-          >
-            <span className="text-3xl">🏆</span>
-            <div>
-              <p className="font-black text-kid-blue text-base">
-                You have {totalStars} star{totalStars !== 1 ? "s" : ""}!
-              </p>
-              <p className="text-slate-600 font-semibold text-sm">
-                Keep going, superstar!
-              </p>
-            </div>
-          </motion.div>
-        )}
-      </main>
+      {/* Recent levels */}
+      {recentLevels.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.25 }}
+          className="bg-white rounded-2xl shadow-xs p-4 border border-border"
+          data-ocid="home.recent_levels_panel"
+        >
+          <h3 className="font-black text-foreground mb-3 flex items-center gap-2">
+            <span className="text-xl">📜</span> Recent Levels
+          </h3>
+          <div className="flex flex-col gap-2" data-ocid="home.levels_list">
+            {recentLevels.map((item, i) => (
+              <div
+                key={item.level}
+                data-ocid={`home.levels_list.item.${i + 1}`}
+                className="flex items-center justify-between rounded-xl bg-muted/40 px-3 py-2"
+              >
+                <span className="font-bold text-foreground">
+                  Level {item.level}
+                </span>
+                <div className="flex items-center gap-1">
+                  {[1, 2, 3].map((s) => (
+                    <span
+                      key={s}
+                      className={`text-base ${s <= item.stars ? "opacity-100" : "opacity-20"}`}
+                    >
+                      ⭐
+                    </span>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => onStartLevel(item.level)}
+                    className="ml-2 text-xs font-black bg-[oklch(0.72_0.12_198)] text-white rounded-full px-3 py-1"
+                  >
+                    Replay
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </motion.div>
+      )}
 
-      <footer className="text-center py-4 text-white/70 text-xs font-semibold">
+      {/* Footer */}
+      <footer className="text-center py-2 text-muted-foreground text-xs font-semibold">
         © {new Date().getFullYear()}. Built with ❤️ using{" "}
         <a
           href={`https://caffeine.ai?utm_source=caffeine-footer&utm_medium=referral&utm_content=${encodeURIComponent(window.location.hostname)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="underline text-white/90"
+          className="underline"
         >
           caffeine.ai
         </a>

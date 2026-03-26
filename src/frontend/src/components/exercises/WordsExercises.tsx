@@ -7,6 +7,14 @@ const WORDS = [
   { word: "Moon", emoji: "🌙" },
   { word: "Tree", emoji: "🌳" },
   { word: "Flower", emoji: "🌸" },
+  { word: "Bird", emoji: "🐦" },
+  { word: "Fish", emoji: "🐟" },
+  { word: "Cake", emoji: "🎂" },
+  { word: "Ball", emoji: "⚽" },
+  { word: "Rain", emoji: "🌧️" },
+  { word: "Star", emoji: "⭐" },
+  { word: "Car", emoji: "🚗" },
+  { word: "Book", emoji: "📚" },
 ];
 
 function shuffle<T>(arr: T[]): T[] {

@@ -8,10 +8,136 @@
 
 import { IDL } from '@icp-sdk/core/candid';
 
-export const idlService = IDL.Service({});
+export const Currency = IDL.Record({
+  'rubies' : IDL.Nat,
+  'diamonds' : IDL.Nat,
+  'gold' : IDL.Nat,
+  'stars' : IDL.Nat,
+  'silver' : IDL.Nat,
+});
+export const PublicProfile = IDL.Record({
+  'streak' : IDL.Nat,
+  'username' : IDL.Text,
+  'level' : IDL.Nat,
+  'avatarId' : IDL.Nat,
+  'currencies' : Currency,
+});
+export const EquippedItems = IDL.Record({
+  'hat' : IDL.Opt(IDL.Nat),
+  'pet' : IDL.Opt(IDL.Nat),
+  'accessory' : IDL.Opt(IDL.Nat),
+  'outfit' : IDL.Opt(IDL.Nat),
+  'background' : IDL.Opt(IDL.Nat),
+});
+export const Profile = IDL.Record({
+  'xp' : IDL.Nat,
+  'streak' : IDL.Nat,
+  'username' : IDL.Text,
+  'inventory' : IDL.Vec(IDL.Nat),
+  'name' : IDL.Text,
+  'equippedItems' : EquippedItems,
+  'level' : IDL.Nat,
+  'avatarId' : IDL.Nat,
+  'currencies' : Currency,
+  'friends' : IDL.Vec(IDL.Principal),
+});
+export const PurchaseResult = IDL.Record({
+  'newBalance' : IDL.Opt(Currency),
+  'message' : IDL.Text,
+  'success' : IDL.Bool,
+});
+export const ProgressUpdate = IDL.Record({
+  'xp' : IDL.Nat,
+  'rubies' : IDL.Nat,
+  'diamonds' : IDL.Nat,
+  'gold' : IDL.Nat,
+  'stars' : IDL.Nat,
+  'silver' : IDL.Nat,
+});
+
+export const idlService = IDL.Service({
+  'addFriend' : IDL.Func([IDL.Text], [], []),
+  'createProfile' : IDL.Func([IDL.Text, IDL.Text, IDL.Nat], [], []),
+  'equipItem' : IDL.Func([IDL.Text, IDL.Nat], [], []),
+  'getFriends' : IDL.Func([], [IDL.Vec(PublicProfile)], ['query']),
+  'getLeaderboard' : IDL.Func([], [IDL.Vec(PublicProfile)], ['query']),
+  'getMyProfile' : IDL.Func([], [IDL.Opt(Profile)], []),
+  'getProfileByUsername' : IDL.Func(
+      [IDL.Text],
+      [IDL.Opt(PublicProfile)],
+      ['query'],
+    ),
+  'purchaseItem' : IDL.Func([IDL.Nat, Currency], [PurchaseResult], []),
+  'updateProgress' : IDL.Func([ProgressUpdate], [], []),
+  'updateStreak' : IDL.Func([IDL.Bool], [], []),
+});
 
 export const idlInitArgs = [];
 
-export const idlFactory = ({ IDL }) => { return IDL.Service({}); };
+export const idlFactory = ({ IDL }) => {
+  const Currency = IDL.Record({
+    'rubies' : IDL.Nat,
+    'diamonds' : IDL.Nat,
+    'gold' : IDL.Nat,
+    'stars' : IDL.Nat,
+    'silver' : IDL.Nat,
+  });
+  const PublicProfile = IDL.Record({
+    'streak' : IDL.Nat,
+    'username' : IDL.Text,
+    'level' : IDL.Nat,
+    'avatarId' : IDL.Nat,
+    'currencies' : Currency,
+  });
+  const EquippedItems = IDL.Record({
+    'hat' : IDL.Opt(IDL.Nat),
+    'pet' : IDL.Opt(IDL.Nat),
+    'accessory' : IDL.Opt(IDL.Nat),
+    'outfit' : IDL.Opt(IDL.Nat),
+    'background' : IDL.Opt(IDL.Nat),
+  });
+  const Profile = IDL.Record({
+    'xp' : IDL.Nat,
+    'streak' : IDL.Nat,
+    'username' : IDL.Text,
+    'inventory' : IDL.Vec(IDL.Nat),
+    'name' : IDL.Text,
+    'equippedItems' : EquippedItems,
+    'level' : IDL.Nat,
+    'avatarId' : IDL.Nat,
+    'currencies' : Currency,
+    'friends' : IDL.Vec(IDL.Principal),
+  });
+  const PurchaseResult = IDL.Record({
+    'newBalance' : IDL.Opt(Currency),
+    'message' : IDL.Text,
+    'success' : IDL.Bool,
+  });
+  const ProgressUpdate = IDL.Record({
+    'xp' : IDL.Nat,
+    'rubies' : IDL.Nat,
+    'diamonds' : IDL.Nat,
+    'gold' : IDL.Nat,
+    'stars' : IDL.Nat,
+    'silver' : IDL.Nat,
+  });
+  
+  return IDL.Service({
+    'addFriend' : IDL.Func([IDL.Text], [], []),
+    'createProfile' : IDL.Func([IDL.Text, IDL.Text, IDL.Nat], [], []),
+    'equipItem' : IDL.Func([IDL.Text, IDL.Nat], [], []),
+    'getFriends' : IDL.Func([], [IDL.Vec(PublicProfile)], ['query']),
+    'getLeaderboard' : IDL.Func([], [IDL.Vec(PublicProfile)], ['query']),
+    'getMyProfile' : IDL.Func([], [IDL.Opt(Profile)], []),
+    'getProfileByUsername' : IDL.Func(
+        [IDL.Text],
+        [IDL.Opt(PublicProfile)],
+        ['query'],
+      ),
+    'purchaseItem' : IDL.Func([IDL.Nat, Currency], [PurchaseResult], []),
+    'updateProgress' : IDL.Func([ProgressUpdate], [], []),
+    'updateStreak' : IDL.Func([IDL.Bool], [], []),
+  });
+};
 
 export const init = ({ IDL }) => { return []; };

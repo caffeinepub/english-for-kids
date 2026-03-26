@@ -8,6 +8,12 @@ const WORDS = [
   { word: "HEN", emoji: "🐔", wrong: ["🦆", "🐧"] },
   { word: "BUS", emoji: "🚌", wrong: ["🚂", "✈️"] },
   { word: "CUP", emoji: "☕", wrong: ["🍵", "🥤"] },
+  { word: "PIG", emoji: "🐷", wrong: ["🐮", "🐑"] },
+  { word: "BEE", emoji: "🐝", wrong: ["🦋", "🐛"] },
+  { word: "ANT", emoji: "🐜", wrong: ["🐝", "🦗"] },
+  { word: "OWL", emoji: "🦉", wrong: ["🐦", "🦆"] },
+  { word: "FOX", emoji: "🦊", wrong: ["🐺", "🐻"] },
+  { word: "EGG", emoji: "🥚", wrong: ["🍳", "🥛"] },
 ];
 
 function letterKeys(word: string): { letter: string; key: string }[] {
