@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useProfile } from "../App";
 import { useLang } from "../contexts/LanguageContext";
 import { generateQuestion } from "../utils/questionEngine";
@@ -17,6 +17,13 @@ export interface Exercise {
 
 const QUESTIONS_PER_LEVEL = 20;
 
+// Predefined rotation of correct-answer positions (0=top-left,1=top-right,2=bottom-left,3=bottom-right)
+// No two consecutive positions are the same — ensures the answer never stays in the same box
+const CORRECT_POSITIONS = [
+  0, 2, 0, 3, 1, 3, 0, 2, 1, 3, 0, 2, 3, 1, 2, 0, 3, 1, 3, 2, 1, 0, 2, 3, 0, 3,
+  1, 2, 0, 2, 3, 0, 1, 3, 2, 1, 3, 0, 2, 1,
+];
+
 interface LevelResult {
   stars: number;
   earned: {
@@ -33,17 +40,6 @@ interface Props {
   onBack: () => void;
   onComplete: (result: LevelResult) => void;
 }
-
-const MOTIVATIONAL = [
-  "You got this! 💪",
-  "Amazing! ⭐",
-  "Keep going! 🌟",
-  "So smart! 🧠",
-  "Brilliant! 🎉",
-  "Great job! 👏",
-  "You're a star! 🌟",
-  "Fantastic! 🎊",
-];
 
 type Phase = "quiz" | "complete";
 
@@ -96,7 +92,27 @@ export default function LessonScreen({ level, onBack, onComplete }: Props) {
   const [finalResult, setFinalResult] = useState<LevelResult | null>(null);
   const [confetti, setConfetti] = useState(false);
 
-  const question = generateQuestion(level, state.questionIndex);
+  // Pass `t` so question prompts are in the student's language
+  const question = generateQuestion(level, state.questionIndex, t);
+
+  // Re-order options so the correct answer lands at a rotating position each question
+  const displayOptions = useMemo(() => {
+    const opts = [...question.options];
+    const numOpts = opts.length;
+    if (numOpts < 2) return opts;
+    const targetPos =
+      CORRECT_POSITIONS[state.questionIndex % CORRECT_POSITIONS.length] %
+      numOpts;
+    const currentCorrectIdx = opts.indexOf(question.answer);
+    if (currentCorrectIdx === -1 || currentCorrectIdx === targetPos)
+      return opts;
+    // Swap correct answer into the target position
+    [opts[targetPos], opts[currentCorrectIdx]] = [
+      opts[currentCorrectIdx],
+      opts[targetPos],
+    ];
+    return opts;
+  }, [state.questionIndex, question.options, question.answer]);
 
   const handleAnswer = (option: string) => {
     if (state.answered) return;
@@ -118,7 +134,6 @@ export default function LessonScreen({ level, onBack, onComplete }: Props) {
     setState((prev) => {
       const nextIdx = prev.questionIndex + 1;
       if (nextIdx >= QUESTIONS_PER_LEVEL) {
-        // Level complete!
         const stars = calcStars(prev.correctCount);
         const earned = calcEarned(prev.correctCount, level, prev.streak);
         const result = { stars, earned };
@@ -162,16 +177,16 @@ export default function LessonScreen({ level, onBack, onComplete }: Props) {
 
   const getOptionStyle = (opt: string) => {
     if (state.hintActive && opt === question.answer) {
-      return "bg-yellow-100 border-4 border-yellow-400 text-foreground animate-pulse";
+      return "bg-yellow-100 border-4 border-yellow-400 text-foreground animate-pulse shadow-lg";
     }
     if (!state.answered) {
-      return "bg-white hover:bg-[oklch(0.95_0.05_200)] border-2 border-border hover:border-[oklch(0.72_0.12_198)] text-foreground";
+      return "bg-white border-[3px] border-sky-200 hover:border-sky-400 hover:bg-sky-50 text-foreground shadow-md hover:shadow-lg hover:scale-[1.03] active:scale-95 cursor-pointer";
     }
     if (opt === question.answer)
-      return "bg-emerald-100 border-2 border-emerald-500 text-emerald-800";
+      return "bg-emerald-100 border-[3px] border-emerald-500 text-emerald-800 shadow-md";
     if (opt === state.selectedOption)
-      return "bg-red-100 border-2 border-red-400 text-red-700";
-    return "bg-white border-2 border-border text-muted-foreground opacity-50";
+      return "bg-red-100 border-[3px] border-red-400 text-red-700 shadow-md";
+    return "bg-white border-[3px] border-slate-200 text-muted-foreground opacity-50";
   };
 
   if (phase === "complete" && finalResult) {
@@ -202,7 +217,6 @@ export default function LessonScreen({ level, onBack, onComplete }: Props) {
   }
 
   const progressPct = (state.questionIndex / QUESTIONS_PER_LEVEL) * 100;
-  const motivMsg = MOTIVATIONAL[state.questionIndex % MOTIVATIONAL.length];
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[oklch(0.97_0.01_230)] to-[oklch(0.94_0.03_240)] flex flex-col">
@@ -220,7 +234,7 @@ export default function LessonScreen({ level, onBack, onComplete }: Props) {
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between mb-1">
               <span className="text-white font-black text-sm">
-                Level {level}
+                {t.levelLabel} {level}
               </span>
               <span className="text-white/80 text-sm font-bold">
                 {state.questionIndex + 1} / {QUESTIONS_PER_LEVEL}
@@ -277,11 +291,6 @@ export default function LessonScreen({ level, onBack, onComplete }: Props) {
               )}
             </div>
 
-            {/* Motivational message */}
-            <div className="text-center text-sm font-bold text-muted-foreground">
-              {motivMsg}
-            </div>
-
             {/* Hint button */}
             {!state.answered && (
               <button
@@ -296,27 +305,32 @@ export default function LessonScreen({ level, onBack, onComplete }: Props) {
                 }`}
               >
                 <span>💡</span>
-                <span>state.hintUsed ? t.hintUsed : t.hintFree</span>
+                <span>{state.hintUsed ? t.hintUsed : t.hintFree}</span>
               </button>
             )}
 
-            {/* Options */}
+            {/* Options — each one is a big, bold, distinct answer card */}
             <div
-              className="grid grid-cols-2 gap-3 w-full"
+              className="grid grid-cols-2 gap-4 w-full"
               data-ocid="lesson.options_list"
             >
-              {question.options.map((opt, i) => (
+              {displayOptions.map((opt, i) => (
                 <motion.button
                   key={opt}
                   type="button"
-                  initial={{ opacity: 0, y: 16 }}
+                  initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.06 }}
+                  transition={{
+                    delay: i * 0.07,
+                    type: "spring",
+                    stiffness: 260,
+                    damping: 20,
+                  }}
                   whileTap={!state.answered ? { scale: 0.95 } : {}}
                   onClick={() => handleAnswer(opt)}
                   disabled={state.answered}
                   data-ocid={`lesson.option.${i + 1}`}
-                  className={`rounded-2xl px-3 py-5 font-black text-xl text-center transition-all shadow-xs min-h-[72px] flex items-center justify-center ${getOptionStyle(opt)}`}
+                  className={`rounded-2xl px-4 py-6 font-black text-xl text-center transition-all min-h-[90px] flex items-center justify-center ${getOptionStyle(opt)}`}
                 >
                   {opt}
                 </motion.button>
@@ -358,7 +372,7 @@ export default function LessonScreen({ level, onBack, onComplete }: Props) {
                 data-ocid="lesson.next_button"
                 className="w-full rounded-full bg-gradient-to-r from-[oklch(0.72_0.12_198)] to-[oklch(0.60_0.18_240)] text-white font-black text-2xl py-5 shadow-kid active:scale-95 transition-all"
               >
-                Next →
+                {t.nextArrow}
               </motion.button>
             )}
             {state.answered && state.feedback === "wrong" && (
@@ -370,7 +384,7 @@ export default function LessonScreen({ level, onBack, onComplete }: Props) {
                 data-ocid="lesson.try_again_button"
                 className="w-full rounded-full bg-gradient-to-r from-red-400 to-rose-500 text-white font-black text-2xl py-5 shadow-kid active:scale-95 transition-all"
               >
-                🔁 Try Again
+                {t.tryAgain}
               </motion.button>
             )}
           </motion.div>
@@ -541,7 +555,7 @@ function LevelCompleteScreen({
           data-ocid="lesson.complete.home_button"
           className="text-muted-foreground font-bold text-sm underline"
         >
-          Back to Home
+          {t.backToHome}
         </button>
       </motion.div>
     </div>

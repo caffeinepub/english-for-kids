@@ -1,3 +1,5 @@
+import type { Strings } from "./i18n";
+
 export interface Question {
   type: string;
   prompt: string;
@@ -102,7 +104,7 @@ const COLORS = [
   { name: "Yellow", emoji: "🟡" },
   { name: "Orange", emoji: "🟠" },
   { name: "Purple", emoji: "🟣" },
-  { name: "Pink", emoji: "🪧" },
+  { name: "Pink", emoji: "🩷" },
   { name: "White", emoji: "⚪" },
   { name: "Black", emoji: "⚫" },
   { name: "Brown", emoji: "🟤" },
@@ -119,7 +121,7 @@ const ANIMALS = [
   { name: "Rabbit", emoji: "🐰" },
   { name: "Fox", emoji: "🦊" },
   { name: "Bear", emoji: "🐻" },
-  { name: "Owl", emoji: "🦦" },
+  { name: "Owl", emoji: "🦉" },
   { name: "Whale", emoji: "🐋" },
   { name: "Zebra", emoji: "🦓" },
   { name: "Giraffe", emoji: "🦒" },
@@ -127,6 +129,8 @@ const ANIMALS = [
   { name: "Panda", emoji: "🐼" },
   { name: "Koala", emoji: "🐨" },
   { name: "Crocodile", emoji: "🐊" },
+  { name: "Parrot", emoji: "🦜" },
+  { name: "Flamingo", emoji: "🦩" },
 ];
 
 const WORDS = [
@@ -160,6 +164,11 @@ const WORDS = [
   "Field",
   "Beach",
   "Cliff",
+  "Boat",
+  "Train",
+  "House",
+  "School",
+  "Market",
 ];
 
 const WORD_EMOJIS: Record<string, string> = {
@@ -182,7 +191,7 @@ const WORD_EMOJIS: Record<string, string> = {
   Bridge: "🌉",
   Garden: "🌺",
   Forest: "🌲",
-  Desert: "🏙️",
+  Desert: "🏜️",
   Island: "🏝️",
   Valley: "🏔️",
   Lake: "🚣",
@@ -193,13 +202,16 @@ const WORD_EMOJIS: Record<string, string> = {
   Field: "🏕️",
   Beach: "🏖️",
   Cliff: "⛰️",
+  Boat: "⛵",
+  Train: "🚂",
+  House: "🏠",
+  School: "🏫",
+  Market: "🛒",
 };
 
 const NUMBERS = [
   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
 ];
-
-// --- New question data ---
 
 const OPPOSITES = [
   ["Big", "Small"],
@@ -218,141 +230,80 @@ const OPPOSITES = [
   ["Full", "Empty"],
   ["Open", "Closed"],
   ["Wet", "Dry"],
+  ["Rich", "Poor"],
+  ["Strong", "Weak"],
+  ["Right", "Left"],
+  ["Near", "Far"],
 ];
 
 const CATEGORIES: Record<string, string[]> = {
-  fruit: ["Apple", "Mango", "Banana", "Orange", "Grapes", "Lemon", "Peach"],
-  animal: ["Cat", "Dog", "Lion", "Tiger", "Elephant", "Rabbit", "Fox"],
-  color: ["Red", "Blue", "Green", "Yellow", "Orange", "Purple"],
-  vehicle: ["Car", "Bus", "Train", "Boat", "Plane", "Bike", "Truck"],
-  food: ["Rice", "Bread", "Milk", "Egg", "Apple", "Banana", "Soup"],
-  flower: ["Rose", "Lily", "Tulip", "Daisy", "Lotus"],
+  fruit: [
+    "Apple",
+    "Mango",
+    "Banana",
+    "Orange",
+    "Grapes",
+    "Lemon",
+    "Peach",
+    "Strawberry",
+  ],
+  animal: ["Cat", "Dog", "Lion", "Tiger", "Elephant", "Rabbit", "Fox", "Panda"],
+  color: [
+    "Red",
+    "Blue",
+    "Green",
+    "Yellow",
+    "Orange",
+    "Purple",
+    "Pink",
+    "Black",
+  ],
+  vehicle: ["Car", "Bus", "Train", "Boat", "Plane", "Bike", "Truck", "Ship"],
+  food: ["Rice", "Bread", "Milk", "Egg", "Apple", "Banana", "Soup", "Cake"],
+  flower: ["Rose", "Lily", "Tulip", "Daisy", "Lotus", "Sunflower"],
+  body: ["Hand", "Foot", "Eye", "Ear", "Nose", "Mouth", "Head"],
+  shape: ["Circle", "Square", "Triangle", "Star", "Heart", "Diamond"],
 };
 
-// Non-category words as distractors for category questions
 const NON_CATEGORY: Record<string, string[]> = {
-  fruit: ["Car", "Hat", "Dog", "Book", "Pen", "Cup"],
-  animal: ["Apple", "Car", "Hat", "Book", "Lamp", "Pen"],
-  color: ["Apple", "Dog", "Car", "Book", "Pen", "Hat"],
-  vehicle: ["Apple", "Dog", "Hat", "Flower", "Pen", "Cup"],
-  food: ["Car", "Hat", "Dog", "Book", "Pen", "Ball"],
-  flower: ["Car", "Dog", "Hat", "Book", "Pen", "Cup"],
+  fruit: ["Car", "Hat", "Dog", "Book", "Pen", "Cup", "Brick", "Chair"],
+  animal: ["Apple", "Car", "Hat", "Book", "Lamp", "Pen", "Brick", "Flower"],
+  color: ["Apple", "Dog", "Car", "Book", "Pen", "Hat", "River", "House"],
+  vehicle: ["Apple", "Dog", "Hat", "Flower", "Pen", "Cup", "Cloud", "Star"],
+  food: ["Car", "Hat", "Dog", "Book", "Pen", "Ball", "Cloud", "Rock"],
+  flower: ["Car", "Dog", "Hat", "Book", "Pen", "Cup", "Stone", "Ball"],
+  body: ["Car", "Apple", "Hat", "Book", "Pen", "Cup", "Cloud", "River"],
+  shape: ["Car", "Apple", "Dog", "Book", "Rain", "Cup", "Hat", "Sun"],
 };
 
 interface SpellWord {
   word: string;
-  display: string; // word with blank e.g. "C_T"
-  missingIdx: number;
+  display: string;
   answer: string;
   options: string[];
 }
 
 const SPELL_WORDS: SpellWord[] = [
-  {
-    word: "CAT",
-    display: "C_T",
-    missingIdx: 1,
-    answer: "A",
-    options: ["A", "B", "O", "U"],
-  },
-  {
-    word: "DOG",
-    display: "D_G",
-    missingIdx: 1,
-    answer: "O",
-    options: ["O", "A", "E", "I"],
-  },
-  {
-    word: "SUN",
-    display: "SU_",
-    missingIdx: 2,
-    answer: "N",
-    options: ["N", "M", "D", "T"],
-  },
-  {
-    word: "BUS",
-    display: "_US",
-    missingIdx: 0,
-    answer: "B",
-    options: ["B", "P", "D", "G"],
-  },
-  {
-    word: "HEN",
-    display: "HE_",
-    missingIdx: 2,
-    answer: "N",
-    options: ["N", "T", "S", "D"],
-  },
-  {
-    word: "PIG",
-    display: "P_G",
-    missingIdx: 1,
-    answer: "I",
-    options: ["I", "A", "E", "O"],
-  },
-  {
-    word: "BAT",
-    display: "_AT",
-    missingIdx: 0,
-    answer: "B",
-    options: ["B", "C", "D", "F"],
-  },
-  {
-    word: "MAP",
-    display: "MA_",
-    missingIdx: 2,
-    answer: "P",
-    options: ["P", "N", "T", "K"],
-  },
-  {
-    word: "FOX",
-    display: "F_X",
-    missingIdx: 1,
-    answer: "O",
-    options: ["O", "A", "E", "U"],
-  },
-  {
-    word: "JAM",
-    display: "J_M",
-    missingIdx: 1,
-    answer: "A",
-    options: ["A", "O", "E", "I"],
-  },
-  {
-    word: "CUP",
-    display: "C_P",
-    missingIdx: 1,
-    answer: "U",
-    options: ["U", "A", "O", "I"],
-  },
-  {
-    word: "BED",
-    display: "B_D",
-    missingIdx: 1,
-    answer: "E",
-    options: ["E", "A", "O", "U"],
-  },
-  {
-    word: "TOP",
-    display: "T_P",
-    missingIdx: 1,
-    answer: "O",
-    options: ["O", "A", "E", "I"],
-  },
-  {
-    word: "RUN",
-    display: "R_N",
-    missingIdx: 1,
-    answer: "U",
-    options: ["U", "A", "O", "I"],
-  },
-  {
-    word: "FAN",
-    display: "F_N",
-    missingIdx: 1,
-    answer: "A",
-    options: ["A", "E", "I", "O"],
-  },
+  { word: "CAT", display: "C_T", answer: "A", options: ["A", "B", "O", "U"] },
+  { word: "DOG", display: "D_G", answer: "O", options: ["O", "A", "E", "I"] },
+  { word: "SUN", display: "SU_", answer: "N", options: ["N", "M", "D", "T"] },
+  { word: "BUS", display: "_US", answer: "B", options: ["B", "P", "D", "G"] },
+  { word: "HEN", display: "HE_", answer: "N", options: ["N", "T", "S", "D"] },
+  { word: "PIG", display: "P_G", answer: "I", options: ["I", "A", "E", "O"] },
+  { word: "BAT", display: "_AT", answer: "B", options: ["B", "C", "D", "F"] },
+  { word: "MAP", display: "MA_", answer: "P", options: ["P", "N", "T", "K"] },
+  { word: "FOX", display: "F_X", answer: "O", options: ["O", "A", "E", "U"] },
+  { word: "JAM", display: "J_M", answer: "A", options: ["A", "O", "E", "I"] },
+  { word: "CUP", display: "C_P", answer: "U", options: ["U", "A", "O", "I"] },
+  { word: "BED", display: "B_D", answer: "E", options: ["E", "A", "O", "U"] },
+  { word: "TOP", display: "T_P", answer: "O", options: ["O", "A", "E", "I"] },
+  { word: "RUN", display: "R_N", answer: "U", options: ["U", "A", "O", "I"] },
+  { word: "FAN", display: "F_N", answer: "A", options: ["A", "E", "I", "O"] },
+  { word: "NET", display: "N_T", answer: "E", options: ["E", "A", "O", "U"] },
+  { word: "POT", display: "P_T", answer: "O", options: ["O", "A", "E", "I"] },
+  { word: "MUD", display: "M_D", answer: "U", options: ["U", "A", "O", "I"] },
+  { word: "GUN", display: "G_N", answer: "U", options: ["U", "A", "O", "I"] },
+  { word: "HIT", display: "H_T", answer: "I", options: ["I", "A", "O", "U"] },
 ];
 
 const FILL_BLANKS = [
@@ -397,7 +348,7 @@ const FILL_BLANKS = [
     options: ["Water", "Trees", "Sand", "Sky"],
   },
   {
-    display: "The ___ is very big and grey",
+    display: "The ___ is big and grey",
     answer: "Elephant",
     options: ["Elephant", "Rabbit", "Cat", "Fox"],
   },
@@ -406,9 +357,83 @@ const FILL_BLANKS = [
     answer: "Spoon",
     options: ["Spoon", "Pen", "Ball", "Hat"],
   },
+  {
+    display: "The ___ is our closest star",
+    answer: "Sun",
+    options: ["Sun", "Moon", "Cloud", "Rain"],
+  },
+  {
+    display: "A ___ has a long neck",
+    answer: "Giraffe",
+    options: ["Giraffe", "Dog", "Cat", "Fish"],
+  },
+  {
+    display: "We wear shoes on our ___",
+    answer: "Feet",
+    options: ["Feet", "Head", "Hand", "Eye"],
+  },
+  {
+    display: "A ___ gives us milk",
+    answer: "Cow",
+    options: ["Cow", "Dog", "Cat", "Bird"],
+  },
+  {
+    display: "Ice cream is ___",
+    answer: "Cold",
+    options: ["Cold", "Hot", "Big", "Heavy"],
+  },
+  {
+    display: "The sky is ___",
+    answer: "Blue",
+    options: ["Blue", "Green", "Red", "Yellow"],
+  },
+  {
+    display: "A ___ can hop",
+    answer: "Rabbit",
+    options: ["Rabbit", "Fish", "Whale", "Lion"],
+  },
+  {
+    display: "We use eyes to ___",
+    answer: "See",
+    options: ["See", "Hear", "Smell", "Taste"],
+  },
+  {
+    display: "Apples grow on a ___",
+    answer: "Tree",
+    options: ["Tree", "Rock", "River", "Cloud"],
+  },
+  {
+    display: "A baby dog is a ___",
+    answer: "Puppy",
+    options: ["Puppy", "Kitten", "Cub", "Chick"],
+  },
+  {
+    display: "We use ears to ___",
+    answer: "Hear",
+    options: ["Hear", "See", "Taste", "Smell"],
+  },
+  {
+    display: "Grass is ___",
+    answer: "Green",
+    options: ["Green", "Blue", "Red", "Yellow"],
+  },
+  {
+    display: "A ___ swims in the sea",
+    answer: "Whale",
+    options: ["Whale", "Tiger", "Bear", "Eagle"],
+  },
+  {
+    display: "The ___ shines at night",
+    answer: "Moon",
+    options: ["Moon", "Sun", "Cloud", "Star"],
+  },
+  {
+    display: "A baby cat is a ___",
+    answer: "Kitten",
+    options: ["Kitten", "Puppy", "Cub", "Lamb"],
+  },
 ];
 
-// Sentences for higher levels
 const SENTENCES = [
   {
     prompt: "What comes after B in ABC?",
@@ -446,7 +471,7 @@ const SENTENCES = [
     type: "text",
   },
   {
-    prompt: "How many vowels in APPLE?",
+    prompt: "How many vowels are in APPLE?",
     answer: "2",
     options: ["2", "1", "3", "4"],
     display: "APPLE 🍎",
@@ -464,6 +489,62 @@ const SENTENCES = [
     answer: "Y",
     options: ["Y", "X", "W", "V"],
     display: "_ Z",
+    type: "text",
+  },
+  {
+    prompt: "Which word is a color?",
+    answer: "Blue",
+    options: ["Blue", "Cat", "Run", "Happy"],
+    display: "🎨",
+    type: "emoji",
+  },
+  {
+    prompt: "Which word is an animal?",
+    answer: "Rabbit",
+    options: ["Rabbit", "Book", "Run", "Blue"],
+    display: "🐾",
+    type: "emoji",
+  },
+  {
+    prompt: "What comes after 9?",
+    answer: "10",
+    options: ["10", "8", "11", "7"],
+    display: "8 9 _",
+    type: "text",
+  },
+  {
+    prompt: "How many letters are in DOG?",
+    answer: "3",
+    options: ["3", "2", "4", "5"],
+    display: "D-O-G 🐶",
+    type: "text",
+  },
+  {
+    prompt: "Which word is the biggest?",
+    answer: "Mountain",
+    options: ["Mountain", "Cup", "Ant", "Leaf"],
+    display: "⛰️",
+    type: "emoji",
+  },
+  {
+    prompt: "Which word rhymes with DOG?",
+    answer: "Frog",
+    options: ["Frog", "Cat", "Fish", "Bird"],
+    display: "DOG 🐶",
+    type: "text",
+  },
+  {
+    prompt: "Which letter is at the start of the alphabet?",
+    answer: "A",
+    options: ["A", "B", "Z", "M"],
+    display: "A B C D ...",
+    type: "text",
+  },
+  {
+    prompt: "How many letters are in ELEPHANT?",
+    answer: "8",
+    options: ["8", "6", "7", "9"],
+    display: "ELEPHANT 🐘",
     type: "text",
   },
 ];
@@ -494,18 +575,37 @@ function pickWrong<T>(correct: T, pool: T[], count: number, seed: number): T[] {
   return seededShuffle(others, seed + 777).slice(0, count);
 }
 
-// ---- Question generators ----
+function getPoolIndex(
+  level: number,
+  questionIndex: number,
+  poolSize: number,
+): number {
+  const shuffleSeed = level * 9999 + poolSize * 17;
+  const indices = Array.from({ length: poolSize }, (_, i) => i);
+  const shuffled = seededShuffle(indices, shuffleSeed);
+  return shuffled[questionIndex % poolSize];
+}
 
-function genLetter(seed: number, rand: () => number): Question {
-  const idx = Math.floor(rand() * LETTERS.length);
+// ---- Question generators (accept optional translated strings) ----
+
+function genLetter(
+  level: number,
+  questionIndex: number,
+  t?: Strings,
+): Question {
+  const seed = level * 1000 + questionIndex;
+  const idx = getPoolIndex(level, questionIndex, LETTERS.length);
   const letter = LETTERS[idx];
   const emoji = LETTER_EMOJIS[letter];
   const word = LETTER_WORDS[letter];
   const wrongs = pickWrong(letter, LETTERS, 3, seed);
   const options = seededShuffle([letter, ...wrongs], seed + 1);
+  const prompt = t
+    ? t.promptWhatLetter.replace("{word}", word)
+    : `What letter does ${word} start with?`;
   return {
     type: "letter",
-    prompt: `What letter does ${word} start with?`,
+    prompt,
     display: emoji,
     displayType: "emoji",
     options,
@@ -514,15 +614,21 @@ function genLetter(seed: number, rand: () => number): Question {
   };
 }
 
-function genNumber(seed: number, rand: () => number): Question {
-  const idx = Math.floor(rand() * NUMBERS.length);
+function genNumber(
+  level: number,
+  questionIndex: number,
+  t?: Strings,
+): Question {
+  const seed = level * 1000 + questionIndex;
+  const idx = getPoolIndex(level, questionIndex, NUMBERS.length);
   const num = NUMBERS[idx];
   const dots = "⚫".repeat(num);
   const wrongNums = pickWrong(num, NUMBERS, 3, seed).map(String);
   const options = seededShuffle([String(num), ...wrongNums], seed + 2);
+  const prompt = t ? t.promptHowManyDots : "How many dots do you see?";
   return {
     type: "number",
-    prompt: "How many dots do you see?",
+    prompt,
     display: dots.slice(0, Math.min(num, 10)),
     displayType: "number",
     options,
@@ -531,15 +637,17 @@ function genNumber(seed: number, rand: () => number): Question {
   };
 }
 
-function genWord(seed: number, rand: () => number): Question {
-  const idx = Math.floor(rand() * WORDS.length);
+function genWord(level: number, questionIndex: number, t?: Strings): Question {
+  const seed = level * 1000 + questionIndex;
+  const idx = getPoolIndex(level, questionIndex, WORDS.length);
   const word = WORDS[idx];
   const emoji = WORD_EMOJIS[word] ?? "❓";
   const wrongs = pickWrong(word, WORDS, 3, seed);
   const options = seededShuffle([word, ...wrongs], seed + 3);
+  const prompt = t ? t.promptWhatIsThis : "What is this?";
   return {
     type: "word",
-    prompt: "What is this?",
+    prompt,
     display: emoji,
     displayType: "emoji",
     options,
@@ -548,14 +656,16 @@ function genWord(seed: number, rand: () => number): Question {
   };
 }
 
-function genColor(seed: number, rand: () => number): Question {
-  const idx = Math.floor(rand() * COLORS.length);
+function genColor(level: number, questionIndex: number, t?: Strings): Question {
+  const seed = level * 1000 + questionIndex;
+  const idx = getPoolIndex(level, questionIndex, COLORS.length);
   const color = COLORS[idx];
   const wrongColors = pickWrong(color, COLORS, 3, seed).map((c) => c.name);
   const options = seededShuffle([color.name, ...wrongColors], seed + 4);
+  const prompt = t ? t.promptWhatColor : "What color is this?";
   return {
     type: "color",
-    prompt: "What color is this?",
+    prompt,
     display: color.emoji,
     displayType: "emoji",
     options,
@@ -564,14 +674,20 @@ function genColor(seed: number, rand: () => number): Question {
   };
 }
 
-function genAnimal(seed: number, rand: () => number): Question {
-  const idx = Math.floor(rand() * ANIMALS.length);
+function genAnimal(
+  level: number,
+  questionIndex: number,
+  t?: Strings,
+): Question {
+  const seed = level * 1000 + questionIndex;
+  const idx = getPoolIndex(level, questionIndex, ANIMALS.length);
   const animal = ANIMALS[idx];
   const wrongs = pickWrong(animal, ANIMALS, 3, seed).map((a) => a.name);
   const options = seededShuffle([animal.name, ...wrongs], seed + 5);
+  const prompt = t ? t.promptWhatAnimal : "What animal is this?";
   return {
     type: "animal",
-    prompt: "What animal is this?",
+    prompt,
     display: animal.emoji,
     displayType: "emoji",
     options,
@@ -580,16 +696,23 @@ function genAnimal(seed: number, rand: () => number): Question {
   };
 }
 
-function genOpposite(seed: number, rand: () => number): Question {
-  const idx = Math.floor(rand() * OPPOSITES.length);
+function genOpposite(
+  level: number,
+  questionIndex: number,
+  t?: Strings,
+): Question {
+  const seed = level * 1000 + questionIndex;
+  const idx = getPoolIndex(level, questionIndex, OPPOSITES.length);
   const [word, opposite] = OPPOSITES[idx];
-  // Pick 3 wrong answers from other opposites (the "answer" words)
   const otherAnswers = OPPOSITES.filter((_, i) => i !== idx).map((p) => p[1]);
   const wrongs = seededShuffle(otherAnswers, seed + 555).slice(0, 3);
   const options = seededShuffle([opposite, ...wrongs], seed + 6);
+  const prompt = t
+    ? t.promptOpposite.replace("{word}", word)
+    : `What is the opposite of ${word}?`;
   return {
     type: "opposite",
-    prompt: `What is the opposite of ${word}?`,
+    prompt,
     display: word,
     displayType: "text",
     options,
@@ -598,19 +721,27 @@ function genOpposite(seed: number, rand: () => number): Question {
   };
 }
 
-function genCategory(seed: number, rand: () => number): Question {
+function genCategory(
+  level: number,
+  questionIndex: number,
+  t?: Strings,
+): Question {
+  const seed = level * 1000 + questionIndex;
   const catNames = Object.keys(CATEGORIES);
-  const catIdx = Math.floor(rand() * catNames.length);
+  const catIdx = getPoolIndex(level, questionIndex, catNames.length);
   const catName = catNames[catIdx];
   const items = CATEGORIES[catName];
   const nonItems = NON_CATEGORY[catName] ?? ["Car", "Hat", "Pen", "Ball"];
-  const correctIdx = Math.floor(rand() * items.length);
-  const correct = items[correctIdx];
+  const itemIdx = getPoolIndex(level + 1000, questionIndex, items.length);
+  const correct = items[itemIdx];
   const wrongs = seededShuffle(nonItems, seed + 444).slice(0, 3);
   const options = seededShuffle([correct, ...wrongs], seed + 7);
+  const prompt = t
+    ? t.promptCategory.replace("{category}", catName)
+    : `Which one is a ${catName}?`;
   return {
     type: "category",
-    prompt: `Which one is a ${catName}?`,
+    prompt,
     display: correct,
     displayType: "text",
     options,
@@ -619,13 +750,19 @@ function genCategory(seed: number, rand: () => number): Question {
   };
 }
 
-function genSpelling(seed: number, rand: () => number): Question {
-  const idx = Math.floor(rand() * SPELL_WORDS.length);
+function genSpelling(
+  level: number,
+  questionIndex: number,
+  t?: Strings,
+): Question {
+  const seed = level * 1000 + questionIndex;
+  const idx = getPoolIndex(level, questionIndex, SPELL_WORDS.length);
   const sw = SPELL_WORDS[idx];
   const options = seededShuffle(sw.options, seed + 8);
+  const prompt = t ? t.promptMissingLetter : "Which letter is missing?";
   return {
     type: "spelling",
-    prompt: `Which letter is missing? ${sw.display}`,
+    prompt: `${prompt} ${sw.display}`,
     display: sw.display,
     displayType: "text",
     options,
@@ -634,13 +771,19 @@ function genSpelling(seed: number, rand: () => number): Question {
   };
 }
 
-function genFillBlank(seed: number, rand: () => number): Question {
-  const idx = Math.floor(rand() * FILL_BLANKS.length);
+function genFillBlank(
+  level: number,
+  questionIndex: number,
+  t?: Strings,
+): Question {
+  const seed = level * 1000 + questionIndex;
+  const idx = getPoolIndex(level, questionIndex, FILL_BLANKS.length);
   const fb = FILL_BLANKS[idx];
   const options = seededShuffle(fb.options, seed + 9);
+  const prompt = t ? t.promptFillBlank : "Fill in the blank:";
   return {
     type: "fillblank",
-    prompt: "Fill in the blank:",
+    prompt,
     display: fb.display,
     displayType: "text",
     options,
@@ -649,8 +792,9 @@ function genFillBlank(seed: number, rand: () => number): Question {
   };
 }
 
-function genSentence(seed: number, rand: () => number): Question {
-  const idx = Math.floor(rand() * SENTENCES.length);
+function genSentence(level: number, questionIndex: number): Question {
+  const seed = level * 1000 + questionIndex;
+  const idx = getPoolIndex(level, questionIndex, SENTENCES.length);
   const s = SENTENCES[idx];
   const options = seededShuffle(s.options, seed + 10);
   return {
@@ -669,54 +813,47 @@ function genSentence(seed: number, rand: () => number): Question {
 export function generateQuestion(
   level: number,
   questionIndex: number,
+  t?: Strings,
 ): Question {
   const seed = level * 1000 + questionIndex;
   const rand = seededRand(seed);
 
-  // Level 1-5: only letters (simple)
-  if (level <= 5) {
-    return genLetter(seed, rand);
-  }
+  if (level <= 5) return genLetter(level, questionIndex, t);
 
-  // Level 6-10: letters (70%) + numbers (30%)
   if (level <= 10) {
     const r = rand();
-    if (r < 0.7) return genLetter(seed, rand);
-    return genNumber(seed, rand);
+    if (r < 0.7) return genLetter(level, questionIndex, t);
+    return genNumber(level, questionIndex, t);
   }
 
-  // Level 11-20: words + colors + animals
   if (level <= 20) {
     const r = rand();
-    if (r < 0.35) return genWord(seed, rand);
-    if (r < 0.65) return genColor(seed, rand);
-    return genAnimal(seed, rand);
+    if (r < 0.35) return genWord(level, questionIndex, t);
+    if (r < 0.65) return genColor(level, questionIndex, t);
+    return genAnimal(level, questionIndex, t);
   }
 
-  // Level 21-35: above + opposites
   if (level <= 35) {
     const r = rand();
-    if (r < 0.25) return genWord(seed, rand);
-    if (r < 0.45) return genColor(seed, rand);
-    if (r < 0.65) return genAnimal(seed, rand);
-    return genOpposite(seed, rand);
+    if (r < 0.25) return genWord(level, questionIndex, t);
+    if (r < 0.45) return genColor(level, questionIndex, t);
+    if (r < 0.65) return genAnimal(level, questionIndex, t);
+    return genOpposite(level, questionIndex, t);
   }
 
-  // Level 36-60: above + spelling + fill-blank
   if (level <= 60) {
     const r = rand();
-    if (r < 0.2) return genWord(seed, rand);
-    if (r < 0.35) return genAnimal(seed, rand);
-    if (r < 0.5) return genOpposite(seed, rand);
-    if (r < 0.7) return genSpelling(seed, rand);
-    return genFillBlank(seed, rand);
+    if (r < 0.2) return genWord(level, questionIndex, t);
+    if (r < 0.35) return genAnimal(level, questionIndex, t);
+    if (r < 0.5) return genOpposite(level, questionIndex, t);
+    if (r < 0.7) return genSpelling(level, questionIndex, t);
+    return genFillBlank(level, questionIndex, t);
   }
 
-  // Level 61+: all types including category + sentence (hardest)
   const r = rand();
-  if (r < 0.15) return genOpposite(seed, rand);
-  if (r < 0.3) return genSpelling(seed, rand);
-  if (r < 0.45) return genFillBlank(seed, rand);
-  if (r < 0.65) return genCategory(seed, rand);
-  return genSentence(seed, rand);
+  if (r < 0.15) return genOpposite(level, questionIndex, t);
+  if (r < 0.3) return genSpelling(level, questionIndex, t);
+  if (r < 0.45) return genFillBlank(level, questionIndex, t);
+  if (r < 0.65) return genCategory(level, questionIndex, t);
+  return genSentence(level, questionIndex);
 }
