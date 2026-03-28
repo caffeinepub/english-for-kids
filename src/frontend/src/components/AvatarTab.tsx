@@ -1,8 +1,20 @@
 import { Progress } from "@/components/ui/progress";
 import { motion } from "motion/react";
+import type { AvatarBuddy, GameProfile } from "../App";
 import { BUDDY_EMOJIS, useProfile } from "../App";
-import type { GameProfile } from "../App";
 import { SHOP_ITEMS } from "../utils/shopData";
+
+const ALL_BUDDIES: { id: AvatarBuddy; name: string; unlockLevel: number }[] = [
+  { id: "owl", name: "Ollie", unlockLevel: 0 },
+  { id: "lion", name: "Leo", unlockLevel: 0 },
+  { id: "dragon", name: "Draco", unlockLevel: 0 },
+  { id: "bunny", name: "Benny", unlockLevel: 0 },
+  { id: "fox", name: "Foxy", unlockLevel: 5 },
+  { id: "panda", name: "Panda", unlockLevel: 10 },
+  { id: "cat", name: "Cleo", unlockLevel: 15 },
+  { id: "penguin", name: "Pip", unlockLevel: 20 },
+  { id: "tiger", name: "Tora", unlockLevel: 30 },
+];
 
 export default function AvatarTab() {
   const { profile, updateProfile } = useProfile();
@@ -10,6 +22,17 @@ export default function AvatarTab() {
     100,
     Math.round((profile.xp / profile.xpToNextLevel) * 100),
   );
+
+  const unlockedAvatars = profile.unlockedAvatars ?? [
+    "owl",
+    "lion",
+    "dragon",
+    "bunny",
+  ];
+  const unlockedCount = ALL_BUDDIES.filter((b) =>
+    unlockedAvatars.includes(b.id),
+  ).length;
+  const avatarProgress = Math.round((unlockedCount / ALL_BUDDIES.length) * 100);
 
   const getEquippedItem = (slot: keyof GameProfile["equipped"]) => {
     const id = profile.equipped[slot];
@@ -23,16 +46,9 @@ export default function AvatarTab() {
   const petItem = getEquippedItem("pet");
   const accItem = getEquippedItem("accessory");
 
-  const switchBuddy = (buddy: GameProfile["avatarBuddy"]) => {
+  const switchBuddy = (buddy: AvatarBuddy) => {
     updateProfile({ avatarBuddy: buddy });
   };
-
-  const BUDDIES: { id: GameProfile["avatarBuddy"]; name: string }[] = [
-    { id: "owl", name: "Ollie" },
-    { id: "lion", name: "Leo" },
-    { id: "dragon", name: "Draco" },
-    { id: "bunny", name: "Benny" },
-  ];
 
   return (
     <div className="flex flex-col gap-4 px-4 py-4 max-w-lg mx-auto">
@@ -113,32 +129,58 @@ export default function AvatarTab() {
         </div>
       </div>
 
-      {/* Buddy switcher */}
+      {/* Avatar Unlocks */}
       <div
         className="bg-white rounded-2xl shadow-xs p-4 border border-border"
-        data-ocid="avatar.buddy_panel"
+        data-ocid="avatar.unlocks_panel"
       >
-        <h3 className="font-black text-foreground mb-3">👥 Choose Buddy</h3>
-        <div className="grid grid-cols-4 gap-2">
-          {BUDDIES.map((b, i) => (
-            <motion.button
-              key={b.id}
-              type="button"
-              whileTap={{ scale: 0.9 }}
-              onClick={() => switchBuddy(b.id)}
-              data-ocid={`avatar.buddy.${i + 1}`}
-              className={`flex flex-col items-center gap-1 rounded-2xl p-3 border-2 transition-all ${
-                profile.avatarBuddy === b.id
-                  ? "border-[oklch(0.72_0.12_198)] bg-[oklch(0.95_0.05_200)]"
-                  : "border-border bg-muted/30 hover:border-muted-foreground"
-              }`}
-            >
-              <span className="text-3xl">{BUDDY_EMOJIS[b.id]}</span>
-              <span className="font-bold text-xs text-foreground">
-                {b.name}
-              </span>
-            </motion.button>
-          ))}
+        <h3 className="font-black text-foreground mb-1">🏆 Avatar Unlocks</h3>
+        <p className="text-muted-foreground text-xs font-semibold mb-2">
+          {unlockedCount} / {ALL_BUDDIES.length} unlocked
+        </p>
+        <Progress value={avatarProgress} className="h-2 mb-3" />
+        <div className="grid grid-cols-3 gap-2">
+          {ALL_BUDDIES.map((b, i) => {
+            const isUnlocked = unlockedAvatars.includes(b.id);
+            const isEquipped = profile.avatarBuddy === b.id;
+            return (
+              <motion.button
+                key={b.id}
+                type="button"
+                whileTap={isUnlocked ? { scale: 0.9 } : undefined}
+                onClick={() => isUnlocked && switchBuddy(b.id)}
+                disabled={!isUnlocked}
+                data-ocid={`avatar.buddy.${i + 1}`}
+                className={`flex flex-col items-center gap-1 rounded-2xl p-3 border-2 transition-all ${
+                  isEquipped
+                    ? "border-[oklch(0.72_0.12_198)] bg-[oklch(0.95_0.05_200)]"
+                    : isUnlocked
+                      ? "border-border bg-muted/30 hover:border-muted-foreground cursor-pointer"
+                      : "border-border bg-muted/10 opacity-50 cursor-not-allowed"
+                }`}
+              >
+                <span className="text-3xl relative">
+                  {BUDDY_EMOJIS[b.id]}
+                  {!isUnlocked && (
+                    <span className="absolute -top-1 -right-2 text-sm">🔒</span>
+                  )}
+                </span>
+                <span className="font-bold text-xs text-foreground">
+                  {b.name}
+                </span>
+                {!isUnlocked && (
+                  <span className="text-[10px] font-semibold text-muted-foreground">
+                    Lv.{b.unlockLevel}
+                  </span>
+                )}
+                {isEquipped && (
+                  <span className="text-[10px] font-black text-[oklch(0.60_0.18_240)]">
+                    Equipped!
+                  </span>
+                )}
+              </motion.button>
+            );
+          })}
         </div>
       </div>
 
@@ -153,7 +195,7 @@ export default function AvatarTab() {
             { slot: "outfit" as const, label: "Outfit", icon: "👗" },
             { slot: "hat" as const, label: "Hat", icon: "🎩" },
             { slot: "pet" as const, label: "Pet", icon: "🐾" },
-            { slot: "background" as const, label: "Background", icon: "🌄" },
+            { slot: "background" as const, label: "Background", icon: "🏔" },
             { slot: "accessory" as const, label: "Accessory", icon: "🪄" },
           ].map(({ slot, label, icon }) => {
             const item = getEquippedItem(slot);

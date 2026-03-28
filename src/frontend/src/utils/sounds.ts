@@ -69,3 +69,12 @@ export async function playComplete() {
     playTone(freq, t + i * 0.13, 0.2, 0.3, ac);
   });
 }
+
+export function speakWord(word: string) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(word);
+  utterance.lang = "en-US";
+  utterance.rate = 0.85;
+  window.speechSynthesis.speak(utterance);
+}

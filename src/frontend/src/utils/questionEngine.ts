@@ -108,6 +108,11 @@ const COLORS = [
   { name: "White", emoji: "⚪" },
   { name: "Black", emoji: "⚫" },
   { name: "Brown", emoji: "🟤" },
+  { name: "Gold", emoji: "🥇" },
+  { name: "Silver", emoji: "🥈" },
+  { name: "Teal", emoji: "🫐" },
+  { name: "Cyan", emoji: "🩵" },
+  { name: "Crimson", emoji: "♥️" },
 ];
 
 const ANIMALS = [
@@ -131,6 +136,26 @@ const ANIMALS = [
   { name: "Crocodile", emoji: "🐊" },
   { name: "Parrot", emoji: "🦜" },
   { name: "Flamingo", emoji: "🦩" },
+  { name: "Turtle", emoji: "🐢" },
+  { name: "Shark", emoji: "🦈" },
+  { name: "Horse", emoji: "🐴" },
+  { name: "Cow", emoji: "🐄" },
+  { name: "Pig", emoji: "🐷" },
+  { name: "Sheep", emoji: "🐑" },
+  { name: "Duck", emoji: "🦆" },
+  { name: "Frog", emoji: "🐸" },
+  { name: "Snake", emoji: "🐍" },
+  { name: "Deer", emoji: "🦌" },
+  { name: "Gorilla", emoji: "🦍" },
+  { name: "Unicorn", emoji: "🦄" },
+  { name: "Butterfly", emoji: "🦋" },
+  { name: "Bee", emoji: "🐝" },
+  { name: "Crab", emoji: "🦀" },
+  { name: "Octopus", emoji: "🐙" },
+  { name: "Camel", emoji: "🐫" },
+  { name: "Wolf", emoji: "🐺" },
+  { name: "Hedgehog", emoji: "🦔" },
+  { name: "Hamster", emoji: "🐹" },
 ];
 
 const WORDS = [
@@ -169,6 +194,36 @@ const WORDS = [
   "House",
   "School",
   "Market",
+  "Book",
+  "Ball",
+  "Cup",
+  "Hat",
+  "Lamp",
+  "Pen",
+  "Door",
+  "Luggage",
+  "Road",
+  "Bird",
+  "Fish",
+  "Egg",
+  "Milk",
+  "Cake",
+  "Bread",
+  "Soup",
+  "Rice",
+  "Apple",
+  "Mango",
+  "Banana",
+  "Truck",
+  "Plane",
+  "Bike",
+  "Ship",
+  "Bus",
+  "Car",
+  "Toy",
+  "Drum",
+  "Flag",
+  "Map",
 ];
 
 const WORD_EMOJIS: Record<string, string> = {
@@ -198,7 +253,7 @@ const WORD_EMOJIS: Record<string, string> = {
   Storm: "⛈️",
   Sky: "🔵",
   Rock: "🪨",
-  Cave: "🧳",
+  Cave: "🕳️",
   Field: "🏕️",
   Beach: "🏖️",
   Cliff: "⛰️",
@@ -207,6 +262,36 @@ const WORD_EMOJIS: Record<string, string> = {
   House: "🏠",
   School: "🏫",
   Market: "🛒",
+  Book: "📚",
+  Ball: "⚽",
+  Cup: "☕",
+  Hat: "🎩",
+  Lamp: "💡",
+  Pen: "🖊️",
+  Door: "🚪",
+  Luggage: "🧳",
+  Road: "🛣️",
+  Bird: "🐦",
+  Fish: "🐟",
+  Egg: "🥚",
+  Milk: "🥛",
+  Cake: "🎂",
+  Bread: "🍞",
+  Soup: "🍲",
+  Rice: "🍚",
+  Apple: "🍎",
+  Mango: "🥭",
+  Banana: "🍌",
+  Truck: "🚚",
+  Plane: "✈️",
+  Bike: "🚲",
+  Ship: "🚢",
+  Bus: "🚌",
+  Car: "🚗",
+  Toy: "🧸",
+  Drum: "🥁",
+  Flag: "🏳️",
+  Map: "🗺️",
 };
 
 const NUMBERS = [
@@ -234,6 +319,22 @@ const OPPOSITES = [
   ["Strong", "Weak"],
   ["Right", "Left"],
   ["Near", "Far"],
+  ["Start", "Stop"],
+  ["Love", "Hate"],
+  ["Win", "Lose"],
+  ["Push", "Pull"],
+  ["Give", "Take"],
+  ["Buy", "Sell"],
+  ["Wake", "Sleep"],
+  ["Smile", "Frown"],
+  ["Young", "Old"],
+  ["Safe", "Dangerous"],
+  ["True", "False"],
+  ["Wide", "Narrow"],
+  ["Early", "Late"],
+  ["Before", "After"],
+  ["More", "Less"],
+  ["Good", "Bad"],
 ];
 
 const CATEGORIES: Record<string, string[]> = {
@@ -304,6 +405,20 @@ const SPELL_WORDS: SpellWord[] = [
   { word: "MUD", display: "M_D", answer: "U", options: ["U", "A", "O", "I"] },
   { word: "GUN", display: "G_N", answer: "U", options: ["U", "A", "O", "I"] },
   { word: "HIT", display: "H_T", answer: "I", options: ["I", "A", "O", "U"] },
+  { word: "WAX", display: "W_X", answer: "A", options: ["A", "O", "E", "I"] },
+  { word: "BOX", display: "B_X", answer: "O", options: ["O", "A", "E", "U"] },
+  { word: "FLY", display: "FL_", answer: "Y", options: ["Y", "I", "E", "A"] },
+  { word: "OWL", display: "OW_", answer: "L", options: ["L", "N", "T", "R"] },
+  { word: "AXE", display: "_XE", answer: "A", options: ["A", "O", "I", "E"] },
+  { word: "SKY", display: "SK_", answer: "Y", options: ["Y", "I", "A", "E"] },
+  { word: "DRY", display: "DR_", answer: "Y", options: ["Y", "I", "E", "A"] },
+  { word: "TIN", display: "T_N", answer: "I", options: ["I", "A", "O", "U"] },
+  { word: "ZAP", display: "Z_P", answer: "A", options: ["A", "O", "E", "I"] },
+  { word: "VAN", display: "V_N", answer: "A", options: ["A", "O", "E", "I"] },
+  { word: "YAK", display: "Y_K", answer: "A", options: ["A", "O", "E", "I"] },
+  { word: "BIG", display: "B_G", answer: "I", options: ["I", "A", "O", "E"] },
+  { word: "WIG", display: "W_G", answer: "I", options: ["I", "A", "O", "U"] },
+  { word: "LOG", display: "L_G", answer: "O", options: ["O", "A", "E", "I"] },
 ];
 
 const FILL_BLANKS = [
@@ -431,6 +546,91 @@ const FILL_BLANKS = [
     display: "A baby cat is a ___",
     answer: "Kitten",
     options: ["Kitten", "Puppy", "Cub", "Lamb"],
+  },
+  {
+    display: "A ___ has a trunk",
+    answer: "Elephant",
+    options: ["Elephant", "Giraffe", "Tiger", "Whale"],
+  },
+  {
+    display: "Honey is made by a ___",
+    answer: "Bee",
+    options: ["Bee", "Ant", "Bird", "Fish"],
+  },
+  {
+    display: "We write with a ___",
+    answer: "Pen",
+    options: ["Pen", "Hat", "Cup", "Ball"],
+  },
+  {
+    display: "A ___ can fly very high",
+    answer: "Eagle",
+    options: ["Eagle", "Fish", "Frog", "Cow"],
+  },
+  {
+    display: "The rainbow has ___ colors",
+    answer: "Seven",
+    options: ["Seven", "Five", "Three", "Ten"],
+  },
+  {
+    display: "We plant seeds in the ___",
+    answer: "Garden",
+    options: ["Garden", "Kitchen", "Bed", "Sky"],
+  },
+  {
+    display: "A ___ lives in the ocean",
+    answer: "Shark",
+    options: ["Shark", "Tiger", "Fox", "Bear"],
+  },
+  {
+    display: "Bread is baked in an ___",
+    answer: "Oven",
+    options: ["Oven", "Fridge", "Cup", "Bag"],
+  },
+  {
+    display: "A ___ has a black and white body",
+    answer: "Zebra",
+    options: ["Zebra", "Tiger", "Lion", "Frog"],
+  },
+  {
+    display: "Birds have ___ to fly",
+    answer: "Wings",
+    options: ["Wings", "Fins", "Legs", "Tails"],
+  },
+  {
+    display: "We look at stars in the ___",
+    answer: "Sky",
+    options: ["Sky", "River", "Garden", "Forest"],
+  },
+  {
+    display: "A ___ hops and eats carrots",
+    answer: "Rabbit",
+    options: ["Rabbit", "Cat", "Dog", "Fish"],
+  },
+  {
+    display: "We count with ___",
+    answer: "Numbers",
+    options: ["Numbers", "Colors", "Names", "Songs"],
+  },
+  {
+    display: "A ___ roars loudly",
+    answer: "Lion",
+    options: ["Lion", "Rabbit", "Duck", "Bee"],
+  },
+  {
+    display: "The opposite of night is ___",
+    answer: "Day",
+    options: ["Day", "Moon", "Star", "Dark"],
+  },
+  {
+    display: "A ___ has spots",
+    answer: "Leopard",
+    options: ["Leopard", "Bear", "Wolf", "Whale"],
+  },
+  {
+    display: "We use a ___ to cut paper",
+    answer: "Scissors",
+    options: ["Scissors", "Pen", "Ball", "Cup"],
   },
 ];
 
@@ -814,9 +1014,14 @@ export function generateQuestion(
   level: number,
   questionIndex: number,
   t?: Strings,
+  quizMode?: string,
 ): Question {
   const seed = level * 1000 + questionIndex;
   const rand = seededRand(seed);
+
+  if (quizMode === "animal") return genAnimal(level, questionIndex, t);
+  if (quizMode === "numbers") return genNumber(level, questionIndex, t);
+  if (quizMode === "alphabet") return genLetter(level, questionIndex, t);
 
   if (level <= 5) return genLetter(level, questionIndex, t);
 

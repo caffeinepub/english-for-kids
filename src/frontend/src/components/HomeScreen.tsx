@@ -3,10 +3,54 @@ import { motion } from "motion/react";
 import { BUDDY_EMOJIS, useProfile } from "../App";
 
 interface Props {
-  onStartLevel: (level: number) => void;
+  onStartLevel: (level: number, quizMode?: string) => void;
 }
 
 const DAILY_GOAL = 3;
+
+interface QuizCard {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  color: string;
+  level: number;
+}
+
+const QUIZZES: QuizCard[] = [
+  {
+    id: "speed",
+    title: "Speed Quiz ⚡",
+    description: "10 quick questions!",
+    icon: "⚡",
+    color: "from-yellow-400 to-orange-400",
+    level: 25,
+  },
+  {
+    id: "animal",
+    title: "Animal Expert 🦁",
+    description: "15 animal questions!",
+    icon: "🦁",
+    color: "from-emerald-400 to-teal-500",
+    level: 20,
+  },
+  {
+    id: "alphabet",
+    title: "Alphabet Master 🔤",
+    description: "15 ABC questions!",
+    icon: "🔤",
+    color: "from-blue-400 to-indigo-500",
+    level: 3,
+  },
+  {
+    id: "numbers",
+    title: "Number Ninja 🔢",
+    description: "10 number questions!",
+    icon: "🔢",
+    color: "from-purple-400 to-violet-500",
+    level: 8,
+  },
+];
 
 export default function HomeScreen({ onStartLevel }: Props) {
   const { profile } = useProfile();
@@ -26,6 +70,10 @@ export default function HomeScreen({ onStartLevel }: Props) {
     .slice(0, 6);
 
   const nextLevel = profile.level;
+
+  const handleQuizPlay = (quiz: QuizCard) => {
+    onStartLevel(quiz.level, quiz.id);
+  };
 
   return (
     <div className="flex flex-col px-4 py-4 gap-4 max-w-lg mx-auto">
@@ -90,7 +138,7 @@ export default function HomeScreen({ onStartLevel }: Props) {
           <div>
             <div>Continue Level {nextLevel}</div>
             <div className="text-white/80 text-sm font-semibold">
-              20 questions await!
+              {Math.min(35, 20 + Math.floor(nextLevel / 5))} questions await!
             </div>
           </div>
           <span className="text-2xl">▶️</span>
@@ -119,6 +167,47 @@ export default function HomeScreen({ onStartLevel }: Props) {
             🎉 Goal complete! Amazing!
           </p>
         )}
+      </motion.div>
+
+      {/* Quizzes section */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.18 }}
+        className="bg-white rounded-2xl shadow-xs p-4 border border-border"
+        data-ocid="home.quizzes_panel"
+      >
+        <h3 className="font-black text-foreground mb-3 flex items-center gap-2">
+          <span className="text-xl">🧠</span> Quizzes
+        </h3>
+        <div className="grid grid-cols-2 gap-3">
+          {QUIZZES.map((quiz, i) => (
+            <motion.div
+              key={quiz.id}
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.18 + i * 0.06 }}
+              className={`rounded-2xl bg-gradient-to-br ${quiz.color} p-3 flex flex-col gap-1`}
+              data-ocid={`home.quiz.item.${i + 1}`}
+            >
+              <span className="text-2xl">{quiz.icon}</span>
+              <span className="font-black text-white text-sm leading-tight">
+                {quiz.title}
+              </span>
+              <span className="text-white/80 text-xs font-semibold">
+                {quiz.description}
+              </span>
+              <button
+                type="button"
+                onClick={() => handleQuizPlay(quiz)}
+                data-ocid={`home.quiz.play_button.${i + 1}`}
+                className="mt-1 bg-white/20 hover:bg-white/30 rounded-xl py-1.5 font-black text-white text-xs transition-colors"
+              >
+                Play ▶
+              </button>
+            </motion.div>
+          ))}
+        </div>
       </motion.div>
 
       {/* Level chooser */}
@@ -151,7 +240,9 @@ export default function HomeScreen({ onStartLevel }: Props) {
                   {[1, 2, 3].map((s) => (
                     <span
                       key={s}
-                      className={`text-xs ${s <= stars ? "opacity-100" : "opacity-20"}`}
+                      className={`text-xs ${
+                        s <= stars ? "opacity-100" : "opacity-20"
+                      }`}
                     >
                       ⭐
                     </span>
@@ -189,7 +280,9 @@ export default function HomeScreen({ onStartLevel }: Props) {
                   {[1, 2, 3].map((s) => (
                     <span
                       key={s}
-                      className={`text-base ${s <= item.stars ? "opacity-100" : "opacity-20"}`}
+                      className={`text-base ${
+                        s <= item.stars ? "opacity-100" : "opacity-20"
+                      }`}
                     >
                       ⭐
                     </span>
@@ -207,6 +300,22 @@ export default function HomeScreen({ onStartLevel }: Props) {
           </div>
         </motion.div>
       )}
+
+      {/* Creators section */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.3 }}
+        className="bg-white rounded-2xl shadow-xs p-4 border border-border text-center"
+        data-ocid="home.creators_panel"
+      >
+        <p className="text-muted-foreground text-sm font-bold mb-1">
+          Made with ❤️ by
+        </p>
+        <p className="text-foreground font-black text-sm">
+          Anvi Manoj Chate · Riddhi Vikram Munishwar · Manya Mrinalika
+        </p>
+      </motion.div>
 
       {/* Footer */}
       <footer className="text-center py-2 text-muted-foreground text-xs font-semibold">

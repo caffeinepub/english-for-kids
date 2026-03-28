@@ -1,9 +1,15 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useMemo, useState } from "react";
-import { useProfile } from "../App";
+import type { AvatarBuddy } from "../App";
+import { BUDDY_EMOJIS, useProfile } from "../App";
 import { useLang } from "../contexts/LanguageContext";
 import { generateQuestion } from "../utils/questionEngine";
-import { playComplete, playCorrect, playWrong } from "../utils/sounds";
+import {
+  playComplete,
+  playCorrect,
+  playWrong,
+  speakWord,
+} from "../utils/sounds";
 import BuddyCharacter from "./BuddyCharacter";
 
 // Keep export for backward compat with old exercise files
@@ -15,10 +21,11 @@ export interface Exercise {
   display: React.ReactNode;
 }
 
-const QUESTIONS_PER_LEVEL = 20;
+function questionsPerLevel(level: number): number {
+  return Math.min(35, 20 + Math.floor(level / 5));
+}
 
-// Predefined rotation of correct-answer positions (0=top-left,1=top-right,2=bottom-left,3=bottom-right)
-// No two consecutive positions are the same — ensures the answer never stays in the same box
+// Predefined rotation of correct-answer positions
 const CORRECT_POSITIONS = [
   0, 2, 0, 3, 1, 3, 0, 2, 1, 3, 0, 2, 3, 1, 2, 0, 3, 1, 3, 2, 1, 0, 2, 3, 0, 3,
   1, 2, 0, 2, 3, 0, 1, 3, 2, 1, 3, 0, 2, 1,
@@ -39,6 +46,7 @@ interface Props {
   level: number;
   onBack: () => void;
   onComplete: (result: LevelResult) => void;
+  quizMode?: string;
 }
 
 type Phase = "quiz" | "complete";
@@ -54,10 +62,11 @@ interface QuizState {
   hintUsed: boolean;
 }
 
-function calcStars(correct: number): number {
-  if (correct >= 18) return 3;
-  if (correct >= 12) return 2;
-  if (correct >= 6) return 1;
+function calcStars(correct: number, total: number): number {
+  const pct = correct / total;
+  if (pct >= 0.9) return 3;
+  if (pct >= 0.6) return 2;
+  if (pct >= 0.3) return 1;
   return 0;
 }
 
@@ -75,7 +84,12 @@ function calcEarned(correct: number, level: number, streak: number) {
   };
 }
 
-export default function LessonScreen({ level, onBack, onComplete }: Props) {
+export default function LessonScreen({
+  level,
+  onBack,
+  onComplete,
+  quizMode,
+}: Props) {
   const { profile } = useProfile();
   const { t } = useLang();
   const [phase, setPhase] = useState<Phase>("quiz");
@@ -92,8 +106,10 @@ export default function LessonScreen({ level, onBack, onComplete }: Props) {
   const [finalResult, setFinalResult] = useState<LevelResult | null>(null);
   const [confetti, setConfetti] = useState(false);
 
+  const totalQuestions = questionsPerLevel(level);
+
   // Pass `t` so question prompts are in the student's language
-  const question = generateQuestion(level, state.questionIndex, t);
+  const question = generateQuestion(level, state.questionIndex, t, quizMode);
 
   // Re-order options so the correct answer lands at a rotating position each question
   const displayOptions = useMemo(() => {
@@ -106,7 +122,6 @@ export default function LessonScreen({ level, onBack, onComplete }: Props) {
     const currentCorrectIdx = opts.indexOf(question.answer);
     if (currentCorrectIdx === -1 || currentCorrectIdx === targetPos)
       return opts;
-    // Swap correct answer into the target position
     [opts[targetPos], opts[currentCorrectIdx]] = [
       opts[currentCorrectIdx],
       opts[targetPos],
@@ -133,8 +148,8 @@ export default function LessonScreen({ level, onBack, onComplete }: Props) {
   const handleNext = useCallback(() => {
     setState((prev) => {
       const nextIdx = prev.questionIndex + 1;
-      if (nextIdx >= QUESTIONS_PER_LEVEL) {
-        const stars = calcStars(prev.correctCount);
+      if (nextIdx >= totalQuestions) {
+        const stars = calcStars(prev.correctCount, totalQuestions);
         const earned = calcEarned(prev.correctCount, level, prev.streak);
         const result = { stars, earned };
         setFinalResult(result);
@@ -154,7 +169,7 @@ export default function LessonScreen({ level, onBack, onComplete }: Props) {
         hintUsed: false,
       };
     });
-  }, [level]);
+  }, [level, totalQuestions]);
 
   const handleTryAgain = () => {
     setState((prev) => ({
@@ -173,6 +188,10 @@ export default function LessonScreen({ level, onBack, onComplete }: Props) {
       () => setState((prev) => ({ ...prev, hintActive: false })),
       2000,
     );
+  };
+
+  const handleSpeak = () => {
+    speakWord(question.answer);
   };
 
   const getOptionStyle = (opt: string) => {
@@ -195,6 +214,7 @@ export default function LessonScreen({ level, onBack, onComplete }: Props) {
         level={level}
         result={finalResult}
         correctCount={state.correctCount}
+        totalQuestions={totalQuestions}
         confetti={confetti}
         buddy={profile.avatarBuddy}
         onNextLevel={() => onComplete(finalResult)}
@@ -216,7 +236,7 @@ export default function LessonScreen({ level, onBack, onComplete }: Props) {
     );
   }
 
-  const progressPct = (state.questionIndex / QUESTIONS_PER_LEVEL) * 100;
+  const progressPct = (state.questionIndex / totalQuestions) * 100;
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[oklch(0.97_0.01_230)] to-[oklch(0.94_0.03_240)] flex flex-col">
@@ -237,7 +257,7 @@ export default function LessonScreen({ level, onBack, onComplete }: Props) {
                 {t.levelLabel} {level}
               </span>
               <span className="text-white/80 text-sm font-bold">
-                {state.questionIndex + 1} / {QUESTIONS_PER_LEVEL}
+                {state.questionIndex + 1} / {totalQuestions}
               </span>
             </div>
             <div className="w-full bg-white/30 rounded-full h-3 overflow-hidden">
@@ -278,9 +298,19 @@ export default function LessonScreen({ level, onBack, onComplete }: Props) {
             transition={{ duration: 0.25 }}
             className="w-full flex flex-col items-center gap-4"
           >
-            {/* Question card */}
-            <div className="bg-white rounded-3xl shadow-kid p-6 w-full flex flex-col items-center gap-3">
-              <p className="text-muted-foreground font-bold text-base text-center">
+            {/* Question card with speaker button */}
+            <div className="bg-white rounded-3xl shadow-kid p-6 w-full flex flex-col items-center gap-3 relative">
+              {/* Speaker button */}
+              <button
+                type="button"
+                onClick={handleSpeak}
+                data-ocid="lesson.speak_button"
+                className="absolute top-3 right-3 bg-sky-100 hover:bg-sky-200 text-sky-600 rounded-full w-9 h-9 flex items-center justify-center text-lg transition-colors active:scale-90"
+                title="Hear the answer"
+              >
+                🔊
+              </button>
+              <p className="text-muted-foreground font-bold text-base text-center pr-8">
                 {question.prompt}
               </p>
               <div className="text-7xl leading-none">{question.display}</div>
@@ -309,7 +339,7 @@ export default function LessonScreen({ level, onBack, onComplete }: Props) {
               </button>
             )}
 
-            {/* Options — each one is a big, bold, distinct answer card */}
+            {/* Options */}
             <div
               className="grid grid-cols-2 gap-4 w-full"
               data-ocid="lesson.options_list"
@@ -415,6 +445,7 @@ function LevelCompleteScreen({
   level,
   result,
   correctCount,
+  totalQuestions,
   confetti,
   buddy,
   onNextLevel,
@@ -424,13 +455,13 @@ function LevelCompleteScreen({
   level: number;
   result: LevelResult;
   correctCount: number;
+  totalQuestions: number;
   confetti: boolean;
-  buddy: "owl" | "lion" | "dragon" | "bunny";
+  buddy: AvatarBuddy;
   onNextLevel: () => void;
   onReplay: () => void;
   onBack: () => void;
 }) {
-  const BUDDY_EMOJIS = { owl: "🦉", lion: "🦁", dragon: "🐉", bunny: "🐰" };
   const { t } = useLang();
   const confettiPieces = confetti
     ? Array.from({ length: 40 }, (_, i) => ({
@@ -480,7 +511,7 @@ function LevelCompleteScreen({
             {t.levelComplete.replace("{n}", String(level))}
           </h2>
           <p className="text-muted-foreground font-bold mt-1">
-            {correctCount} / {20} correct
+            {correctCount} / {totalQuestions} correct
           </p>
         </div>
         {/* Stars */}
